@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>قفلة يوم شوت</title>
+<meta name="theme-color" content="#520984" />
+<meta name="description" content="قفلة يوم شوت: تكتب سطور اليوم والصافي بيطلع لوحده." />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="يوم shot العملي" />
+<style>
+:root{
+  --brand:#520984; --brand-2:#6d1aa8; --brand-soft:#f4edfb;
+  --page:#f7f5fa; --card:#ffffff; --ink:#1b1420; --ink-2:#5b5266; --ink-3:#8b8398;
+  --hairline:#e9e4f0; --red:#b3261e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--page); color:var(--ink); font-size:16px; line-height:1.6;
+  font-family:"Cairo","Tajawal","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:0;letter-spacing:-.2px}
+.date{color:var(--brand);font-weight:600;font-size:14px;margin:2px 0 6px}
+.intro{color:var(--ink-2);font-size:14px;margin:0 0 14px}
+.seg{display:flex;background:#efe9f6;border-radius:12px;padding:4px;gap:4px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;font:inherit;font-size:15px;color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card{background:var(--card);border:1px solid var(--hairline);border-radius:14px;padding:14px;margin:0 0 12px}
+.hint{font-size:12.5px;color:var(--ink-3);margin:0 0 2px}
+.card h2{font-size:17px;margin:0 0 8px;font-weight:600}
+textarea{
+  display:block;width:100%;min-height:78px;padding:12px 14px;border:1px solid var(--hairline);border-radius:10px;
+  background:#fdfcff;color:var(--ink);font:inherit;font-size:16px;line-height:28px;resize:vertical;
+}
+textarea::placeholder{color:#b6aec4}
+textarea:focus{outline:none;border-color:var(--brand);background:#fff}
+.rows{list-style:none;margin:10px 0 0;padding:0}
+.rows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid #f2eef8;font-size:14.5px}
+.rows li:last-child{border-bottom:0}
+.rows .name{color:var(--ink-2)}
+.rows .detail{color:var(--ink-3);font-size:12.5px;margin-inline-start:6px}
+.rows .val{white-space:nowrap;font-variant-numeric:tabular-nums}
+.total{display:flex;justify-content:space-between;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--hairline);color:var(--ink-2);font-size:14px}
+.total strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.warn{margin:6px 0 0;color:var(--red);font-size:13.5px}
+.net{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:12px;background:var(--brand-soft);border:1px solid #e6d8f4;margin-bottom:6px}
+.net span{color:#4a3a5c;font-size:14px}
+.net strong{color:var(--brand);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.note{color:var(--ink-3);font-size:12.5px;margin:10px 0 0}
+button.copy{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+button.copy:active{background:var(--brand-2)}
+.foot{color:var(--ink-3);font-size:12.5px;margin:14px 2px 0}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>قفلة يوم شوت</h1>
+    <p class="date" id="dateLabel"></p>
+    <p class="intro">اكتب سطور اليوم زي ما بتبعتهملي على واتساب، والصافي بيطلع لوحده. سطر واحد في كل مرة.</p>
+  </header>
+
+  <div class="seg" role="group" aria-label="القفلة بتاعة">
+    <button type="button" data-day="today" aria-pressed="true">النهارده</button>
+    <button type="button" data-day="yesterday" aria-pressed="false">امبارح</button>
+  </div>
+
+  <section class="card">
+    <p class="hint">الكمية والصنف والمبلغ</p>
+    <h2>المبيعات</h2>
+    <textarea id="sales" dir="rtl" rows="3" placeholder="٣ لاتيه ١٢٠&#10;٢ شاي ٣٠" aria-label="المبيعات"></textarea>
+    <ul class="rows" id="sales-rows"></ul>
+    <p class="total" id="sales-total" hidden><span>الإجمالي</span><strong><bdi id="sales-total-val">0</bdi> ج.م</strong></p>
+    <p class="warn" id="sales-warn" hidden></p>
+  </section>
+
+  <section class="card">
+    <p class="hint">اللي اتدفع من الدرج</p>
+    <h2>مصاريف من الدرج</h2>
+    <textarea id="expenses" dir="rtl" rows="3" placeholder="١٠٠ خضار&#10;٥٠ بلاستيك" aria-label="مصاريف من الدرج"></textarea>
+    <ul class="rows" id="expenses-rows"></ul>
+    <p class="total" id="expenses-total" hidden><span>الإجمالي</span><strong><bdi id="expenses-total-val">0</bdi> ج.م</strong></p>
+    <p class="warn" id="expenses-warn" hidden></p>
+  </section>
+
+  <section class="card">
+    <p class="hint">اللي خدته من الدرج</p>
+    <h2>سلف من الدرج</h2>
+    <textarea id="advances" dir="rtl" rows="3" placeholder="٢٠٠ سلفة" aria-label="سلف من الدرج"></textarea>
+    <ul class="rows" id="advances-rows"></ul>
+    <p class="total" id="advances-total" hidden><span>الإجمالي</span><strong><bdi id="advances-total-val">0</bdi> ج.م</strong></p>
+    <p class="warn" id="advances-warn" hidden></p>
+  </section>
+
+  <section class="card">
+    <p class="hint">بدون حساب، للجرد بس</p>
+    <h2>طلبات مستر وليد</h2>
+    <textarea id="waleed" dir="rtl" rows="3" placeholder="٢ قهوة تركي" aria-label="طلبات مستر وليد"></textarea>
+    <ul class="rows" id="waleed-rows"></ul>
+  </section>
+
+  <section class="card">
+    <p class="hint">الحساب</p>
+    <div class="net"><span>الصافي في الدرج</span><strong><bdi id="net">0</bdi> ج.م</strong></div>
+    <ul class="rows">
+      <li><span class="name">إجمالي المبيعات</span><span class="val" id="sum-sales">0 ج.م</span></li>
+      <li><span class="name">مصاريف الدرج</span><span class="val" id="sum-expenses">0 ج.م</span></li>
+      <li><span class="name">سلف من الدرج</span><span class="val" id="sum-advances">0 ج.م</span></li>
+      <li id="waleed-line" hidden><span class="name">طلبات مستر وليد<span class="detail" id="waleed-detail"></span></span></li>
+    </ul>
+    <p class="note">الصافي = المبيعات ناقص المصاريف والسلف اللي من الدرج بس.</p>
+    <button type="button" class="copy" id="copyBtn">انسخ القفلة</button>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'shot-closing.v1';
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹';
+  var NUMBER = /-?\d+(?:\.\d+)?/g;
+
+  function toLatin(value) {
+    return value.replace(/[٠-٩۰-۹]/g, function (d) { return String(AR_DIGITS.indexOf(d) % 10); });
+  }
+
+  function stripNumbers(value) {
+    return value.replace(NUMBER, ' ').replace(/[×xX*]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function parseLines(text, qtyOnly) {
+    return String(text || '')
+      .split(/\n+/)
+      .map(function (line) { return line.trim(); })
+      .filter(Boolean)
+      .map(function (raw) {
+        var clean = toLatin(raw).replace(/[،,]/g, ' ');
+        var numbers = [];
+        var match;
+        NUMBER.lastIndex = 0;
+        while ((match = NUMBER.exec(clean)) !== null) {
+          numbers.push({ value: Number(match[0]), at: match.index, text: match[0] });
+        }
+        var leftover = stripNumbers(clean) || raw;
+
+        if (qtyOnly) {
+          var firstQty = null;
+          for (var i = 0; i < numbers.length; i += 1) {
+            if (isInteger(numbers[i].value) && numbers[i].value > 0) { firstQty = numbers[i].value; break; }
+          }
+          return { raw: raw, name: leftover, qty: firstQty, amount: 0, missing: false };
+        }
+
+        if (numbers.length === 0) {
+          return { raw: raw, name: leftover, qty: null, amount: 0, missing: true };
+        }
+
+        var last = numbers[numbers.length - 1];
+        var first = numbers[0];
+        var leading = numbers.length >= 2 && first.at <= 2 && isInteger(first.value) && first.value > 0 && first.value <= 999;
+
+        if (leading) {
+          var name = clean.slice(first.at + first.text.length, last.at).trim();
+          return { raw: raw, name: name || leftover, qty: first.value, amount: last.value, missing: false };
+        }
+
+        var name2 = clean.slice(0, last.at).trim();
+        return { raw: raw, name: name2 || leftover, qty: null, amount: last.value, missing: false };
+      });
+  }
+
+  function isInteger(value) { return typeof value === 'number' && isFinite(value) && Math.floor(value) === value; }
+
+  function sum(lines) {
+    return lines.reduce(function (total, line) {
+      return total + (isFinite(line.amount) ? line.amount : 0);
+    }, 0);
+  }
+
+  function fmt(value) {
+    var rounded = Math.round(value * 100) / 100;
+    return rounded.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  }
+
+  function todayKey(date) {
+    var d = date || new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function dayDate(day) {
+    var date = new Date();
+    if (day === 'yesterday') date.setDate(date.getDate() - 1);
+    return date;
+  }
+
+  function dayLabel(day) {
+    try {
+      return new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).format(dayDate(day));
+    } catch (error) {
+      return todayKey(dayDate(day));
+    }
+  }
+
+  var DEFAULTS = { stamp: todayKey(), day: 'today', sales: '', expenses: '', advances: '', waleed: '' };
+
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      if (!raw) return Object.assign({}, DEFAULTS);
+      var saved = JSON.parse(raw) || {};
+      return {
+        stamp: saved.stamp || todayKey(),
+        day: saved.day === 'yesterday' ? 'yesterday' : 'today',
+        sales: typeof saved.sales === 'string' ? saved.sales : '',
+        expenses: typeof saved.expenses === 'string' ? saved.expenses : '',
+        advances: typeof saved.advances === 'string' ? saved.advances : '',
+        waleed: typeof saved.waleed === 'string' ? saved.waleed : ''
+      };
+    } catch (error) {
+      return Object.assign({}, DEFAULTS);
+    }
+  }
+
+  var state = load();
+
+  function save() {
+    try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (error) {}
+  }
+
+  var el = {
+    dateLabel: document.getElementById('dateLabel'),
+    net: document.getElementById('net'),
+    sumSales: document.getElementById('sum-sales'),
+    sumExpenses: document.getElementById('sum-expenses'),
+    sumAdvances: document.getElementById('sum-advances'),
+    waleedLine: document.getElementById('waleed-line'),
+    waleedDetail: document.getElementById('waleed-detail'),
+    foot: document.getElementById('foot'),
+    copyBtn: document.getElementById('copyBtn')
+  };
+
+  var SECTIONS = [
+    { key: 'sales', qtyOnly: false },
+    { key: 'expenses', qtyOnly: false },
+    { key: 'advances', qtyOnly: false },
+    { key: 'waleed', qtyOnly: true }
+  ];
+
+  function renderRows(key, lines, qtyOnly) {
+    var list = document.getElementById(key + '-rows');
+    while (list.firstChild) list.removeChild(list.firstChild);
+    lines.forEach(function (line) {
+      var li = document.createElement('li');
+      var left = document.createElement('span');
+      left.className = 'name';
+      left.textContent = line.missing ? line.name + ' (من غير مبلغ)' : line.name;
+      if (qtyOnly) {
+        var d = document.createElement('span');
+        d.className = 'detail';
+        d.textContent = 'الكمية ' + (line.qty === null || line.qty === undefined ? 1 : line.qty);
+        left.appendChild(d);
+      } else if (line.qty) {
+        var d2 = document.createElement('span');
+        d2.className = 'detail';
+        d2.textContent = 'الكمية ' + line.qty;
+        left.appendChild(d2);
+      }
+      li.appendChild(left);
+      if (!qtyOnly) {
+        var val = document.createElement('span');
+        val.className = 'val';
+        val.textContent = line.missing ? '—' : fmt(line.amount) + ' ج.م';
+        li.appendChild(val);
+      }
+      list.appendChild(li);
+    });
+  }
+
+  function renderTotal(key, total, show) {
+    var box = document.getElementById(key + '-total');
+    var val = document.getElementById(key + '-total-val');
+    if (!box || !val) return;
+    if (show) { val.textContent = fmt(total); box.hidden = false; } else { box.hidden = true; }
+  }
+
+  function renderWarn(key, count) {
+    var warn = document.getElementById(key + '-warn');
+    if (!warn) return;
+    if (count > 0) {
+      warn.textContent = count === 1
+        ? 'فيه سطر من غير مبلغ، مش داخل في الإجمالي.'
+        : 'فيه ' + count + ' سطور من غير مبلغ، مش داخلة في الإجمالي.';
+      warn.hidden = false;
+    } else {
+      warn.hidden = true;
+      warn.textContent = '';
+    }
+  }
+
+  var parsed = {};
+
+  function render() {
+    el.dateLabel.textContent = dayLabel(state.day);
+
+    var buttons = document.querySelectorAll('.seg button');
+    for (var b = 0; b < buttons.length; b += 1) {
+      buttons[b].setAttribute('aria-pressed', buttons[b].getAttribute('data-day') === state.day ? 'true' : 'false');
+    }
+
+    SECTIONS.forEach(function (section) {
+      var lines = parseLines(state[section.key], section.qtyOnly);
+      parsed[section.key] = lines;
+      renderRows(section.key, lines, section.qtyOnly);
+      if (!section.qtyOnly) {
+        renderTotal(section.key, sum(lines), lines.length > 0);
+        renderWarn(section.key, lines.filter(function (line) { return line.missing; }).length);
+      }
+    });
+
+    var salesTotal = sum(parsed.sales);
+    var expensesTotal = sum(parsed.expenses);
+    var advancesTotal = sum(parsed.advances);
+    var net = salesTotal - expensesTotal - advancesTotal;
+
+    el.net.textContent = fmt(net);
+    el.sumSales.textContent = fmt(salesTotal) + ' ج.م';
+    el.sumExpenses.textContent = fmt(expensesTotal) + ' ج.م';
+    el.sumAdvances.textContent = fmt(advancesTotal) + ' ج.م';
+
+    if (parsed.waleed.length > 0) {
+      el.waleedDetail.textContent = parsed.waleed.length + ' سطر، بدون حساب';
+      el.waleedLine.hidden = false;
+    } else {
+      el.waleedDetail.textContent = '';
+      el.waleedLine.hidden = true;
+    }
+
+    var stale = state.stamp !== todayKey();
+    el.foot.textContent = 'اللي بتكتبه بيتحفظ على تليفونك بس. انسخ القفلة وابعتها بنفسك.'
+      + (stale ? ' السطور اللي على الصفحة دي محفوظة من يوم تاني، امسحها لو مش محتاجها.' : '');
+  }
+
+  function summaryText() {
+    var parts = [];
+    parts.push('قفلة ' + dayLabel(state.day));
+    parts.push('المبيعات:');
+    parsed.sales.forEach(function (line) {
+      parts.push([line.qty || '', line.name, fmt(line.amount)].filter(Boolean).join(' '));
+    });
+    parts.push('إجمالي المبيعات: ' + fmt(sum(parsed.sales)));
+    if (parsed.expenses.length) {
+      parts.push('مصاريف من الدرج:');
+      parsed.expenses.forEach(function (line) { parts.push(line.name + ' ' + fmt(line.amount)); });
+      parts.push('إجمالي المصاريف: ' + fmt(sum(parsed.expenses)));
+    }
+    if (parsed.advances.length) {
+      parts.push('سلف من الدرج:');
+      parsed.advances.forEach(function (line) { parts.push(line.name + ' ' + fmt(line.amount)); });
+      parts.push('إجمالي السلف: ' + fmt(sum(parsed.advances)));
+    }
+    if (parsed.waleed.length) {
+      parts.push('طلبات مستر وليد (بدون حساب):');
+      parsed.waleed.forEach(function (line) { parts.push((line.qty || 1) + ' ' + line.name); });
+    }
+    parts.push('الصافي في الدرج: ' + fmt(sum(parsed.sales) - sum(parsed.expenses) - sum(parsed.advances)));
+    return parts.join('\n');
+  }
+
+  SECTIONS.forEach(function (section) {
+    var area = document.getElementById(section.key);
+    area.value = state[section.key] || '';
+    area.addEventListener('input', function () {
+      state[section.key] = area.value;
+      state.stamp = todayKey();
+      save();
+      render();
+    });
+  });
+
+  var dayButtons = document.querySelectorAll('.seg button');
+  for (var i = 0; i < dayButtons.length; i += 1) {
+    dayButtons[i].addEventListener('click', function (event) {
+      var day = event.currentTarget.getAttribute('data-day');
+      state.day = day === 'yesterday' ? 'yesterday' : 'today';
+      save();
+      render();
+    });
+  }
+
+  el.copyBtn.addEventListener('click', function () {
+    var text = summaryText();
+    var done = function () {
+      var original = 'انسخ القفلة';
+      el.copyBtn.textContent = 'اتنست';
+      window.setTimeout(function () { el.copyBtn.textContent = original; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  });
+
+  function fallbackCopy(text, done) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', 'readonly');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); done(); } catch (error) {}
+    document.body.removeChild(area);
+  }
+
+  render();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
